@@ -1,0 +1,2420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyConcept Lab — Interactive Python Visualizers</title>
+  <meta name="description" content="Interactive Python concept-to-experience visualizers for Topic 09 (For-Loop & range) and Topic 14 (Set Operations Venn Diagram)." />
+  <meta property="og:title" content="PyConcept Lab — Interactive Python Visualizers" />
+  <meta property="og:description" content="Interactive Python concept-to-experience visualizers for Topic 09 (For-Loop & range) and Topic 14 (Set Operations Venn Diagram)." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #06122a;
+      --navy-900: #0b1b3b;
+      --navy-800: #132957;
+      --navy-700: #1c3a75;
+      --royal-600: #1d4ed8;
+      --royal-500: #2563eb;
+      --royal-400: #3b82f6;
+      --sky-600: #0284c7;
+      --sky-500: #0ea5e9;
+      --cyan-400: #38bdf8;
+      --cyan-300: #7dd3fc;
+
+      --bg-canvas: #f3f7ff;
+      --bg-surface: #ffffff;
+      --bg-surface-soft: #eaf1fe;
+      --bg-surface-tint: #dce8fd;
+      --border-hairline: #d2e0fa;
+      --border-strong: #b4cbf6;
+
+      --text-primary: #0b1b3b;
+      --text-secondary: #3b4f78;
+      --text-muted: #5d729c;
+      --text-on-dark: #f0f6ff;
+
+      --shadow-sm: 0 2px 8px -2px rgba(11, 27, 59, 0.06);
+      --shadow-md: 0 10px 28px -8px rgba(19, 41, 87, 0.11), 0 2px 6px -1px rgba(19, 41, 87, 0.05);
+      --shadow-lg: 0 20px 44px -14px rgba(19, 41, 87, 0.16), 0 4px 12px -2px rgba(19, 41, 87, 0.06);
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-jump: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.10), transparent),
+        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(14, 165, 233, 0.08), transparent);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Outfit', sans-serif;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--sky-500);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar Contract: 3 zones separated by gap */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(243, 247, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .brand span {
+      color: var(--royal-600);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      position: relative;
+      transition: color 160ms var(--ease-out-expo);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--royal-600);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 180ms var(--ease-out-expo);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--navy-900);
+    }
+
+    .nav-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .topbar-cta {
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--royal-600);
+      background: var(--royal-600);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 160ms var(--ease-out-expo), transform 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo);
+      box-shadow: 0 2px 10px -2px rgba(29, 78, 216, 0.35);
+    }
+
+    .topbar-cta:hover {
+      background: var(--navy-800);
+      border-color: var(--navy-800);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    /* View Switching */
+    .view {
+      display: none;
+      animation: viewFadeIn 280ms var(--ease-out-expo) forwards;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Home View */
+    .home-hero {
+      max-width: 740px;
+      margin: 12px auto 44px;
+      text-align: center;
+    }
+
+    .home-kicker {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sky-600);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .home-title {
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.14;
+      color: var(--navy-900);
+      text-wrap: balance;
+      margin-bottom: 16px;
+    }
+
+    .home-title .accent {
+      color: var(--royal-600);
+    }
+
+    .home-subtitle {
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      max-width: 60ch;
+      margin: 0 auto;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      max-width: 1080px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    .topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), border-color 200ms var(--ease-out-expo);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--royal-400);
+    }
+
+    .topic-card:active {
+      transform: translateY(-1px);
+    }
+
+    .card-meta {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--sky-600);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 10px;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .card-desc {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin: 0 0 24px;
+    }
+
+    .card-preview {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 22px;
+      min-height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-loop-nodes {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      color: var(--navy-900);
+    }
+
+    .preview-node.active {
+      background: var(--royal-600);
+      border-color: var(--sky-500);
+      color: #ffffff;
+      box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.22);
+    }
+
+    .preview-node.visited {
+      background: var(--bg-surface-tint);
+      border-color: var(--royal-400);
+      color: var(--royal-600);
+    }
+
+    .preview-arrow {
+      color: var(--royal-400);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--royal-600);
+    }
+
+    .topic-card:hover .card-footer-arrow {
+      transform: translateX(4px);
+    }
+
+    .card-footer-arrow {
+      display: inline-block;
+      transition: transform 180ms var(--ease-out-expo);
+    }
+
+    /* Topic View Header & Back Button */
+    .topic-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--navy-900);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: background 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo), transform 160ms var(--ease-out-expo);
+    }
+
+    .back-btn:hover {
+      background: var(--bg-surface-soft);
+      border-color: var(--royal-500);
+      transform: translateX(-2px);
+    }
+
+    .topic-title-block {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .topic-kicker {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--sky-600);
+      margin-bottom: 6px;
+    }
+
+    .topic-heading {
+      font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+
+    .topic-intro {
+      font-size: 0.975rem;
+      color: var(--text-secondary);
+      max-width: 72ch;
+      margin: 0;
+    }
+
+    .topic-intro code {
+      background: var(--bg-surface-soft);
+      color: var(--royal-600);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+
+    /* Two-Zone Educational Sandbox Grid */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .panel-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Topic 09: For-Loop Stage */
+    .loop-stage-box {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px 20px 26px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .pointer-track-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      min-width: 100%;
+    }
+
+    .pointer-lane {
+      position: relative;
+      height: 54px;
+      margin-bottom: 8px;
+    }
+
+    .loop-pointer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 380ms var(--ease-jump), opacity 180ms ease;
+      will-change: transform, opacity;
+    }
+
+    .loop-pointer.visible {
+      opacity: 1;
+    }
+
+    .loop-pointer.jumping .pointer-badge {
+      animation: pointerHop 380ms var(--ease-jump);
+    }
+
+    @keyframes pointerHop {
+      0% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-13px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .pointer-badge {
+      background: var(--navy-900);
+      color: var(--cyan-300);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(11, 27, 59, 0.22);
+    }
+
+    .pointer-caret {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid var(--navy-900);
+      margin-top: 1px;
+    }
+
+    .circles-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 4px;
+    }
+
+    .circle-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      width: 54px;
+    }
+
+    .num-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      color: var(--navy-900);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 220ms var(--ease-out-expo), background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 220ms ease;
+    }
+
+    .num-circle.visited {
+      background: var(--bg-surface-tint);
+      border-color: var(--royal-400);
+      color: var(--royal-600);
+    }
+
+    .num-circle.active {
+      background: var(--royal-600);
+      border-color: var(--sky-500);
+      color: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.25), 0 8px 18px -4px rgba(29, 78, 216, 0.45);
+    }
+
+    .num-circle.stop-marker {
+      background: transparent;
+      border: 2px dashed var(--text-muted);
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .circle-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .circle-caption.active {
+      color: var(--royal-600);
+      font-weight: 700;
+    }
+
+    .empty-range-msg {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .validation-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #fff4ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .validation-banner.visible {
+      display: block;
+    }
+
+    /* Loop Status & Output Grid */
+    .loop-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-tile {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .console-box {
+      background: var(--navy-950);
+      color: var(--text-on-dark);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--navy-800);
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--cyan-300);
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+    }
+
+    .console-output {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      min-height: 76px;
+      max-height: 136px;
+      overflow-y: auto;
+      color: #e2e8f0;
+    }
+
+    .console-line {
+      display: flex;
+      gap: 10px;
+    }
+
+    .console-prompt {
+      color: var(--sky-500);
+      user-select: none;
+    }
+
+    .console-placeholder {
+      color: #7b93ba;
+      font-style: italic;
+    }
+
+    /* Controls Deck */
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .inputs-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--navy-900);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--royal-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .presets-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-soft);
+      color: var(--navy-800);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-surface-tint);
+      border-color: var(--royal-400);
+      color: var(--royal-600);
+    }
+
+    .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+      transition: background 160ms var(--ease-out-expo), border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--royal-600);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.35);
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-800);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-soft);
+      border-color: var(--border-strong);
+      color: var(--navy-900);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-surface-tint);
+      border-color: var(--royal-500);
+    }
+
+    .slider-block {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-value {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--royal-600);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--royal-600);
+      cursor: pointer;
+    }
+
+    /* Python Code Panel */
+    .code-panel {
+      background: var(--navy-900);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--navy-700);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--navy-950);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+    }
+
+    .code-filename {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--cyan-300);
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      background: rgba(37, 99, 235, 0.22);
+      color: #e0f2fe;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(37, 99, 235, 0.45);
+    }
+
+    .code-body {
+      padding: 12px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: #dbeafe;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      padding: 2px 16px;
+      border-left: 3px solid transparent;
+      transition: background 160ms ease, border-color 160ms ease;
+      white-space: pre;
+    }
+
+    .code-line.active-line {
+      background: rgba(56, 189, 248, 0.16);
+      border-left-color: var(--cyan-400);
+    }
+
+    .line-num {
+      width: 24px;
+      flex-shrink: 0;
+      color: #6482b5;
+      user-select: none;
+      font-size: 0.78rem;
+    }
+
+    .tok-kw { color: #7dd3fc; font-weight: 600; }
+    .tok-fn { color: #93c5fd; }
+    .tok-num { color: #fde68a; }
+    .tok-str { color: #a7f3d0; }
+    .tok-cmt { color: #6e88b8; font-style: italic; }
+
+    /* Topic 14: Sets & Venn Diagram */
+    .venn-stage {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .venn-svg-wrap {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .venn-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .venn-region {
+      transition: fill 220ms var(--ease-out-expo), fill-opacity 220ms var(--ease-out-expo);
+      cursor: pointer;
+    }
+
+    .venn-outline {
+      fill: none;
+      stroke-width: 2.5;
+      pointer-events: none;
+      transition: stroke 220ms ease, stroke-opacity 220ms ease;
+    }
+
+    .venn-zones-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .zone-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      transition: border-color 180ms ease, background 180ms ease, opacity 180ms ease;
+    }
+
+    .zone-box.zone-active {
+      border-color: var(--royal-500);
+      background: #ffffff;
+      box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.2);
+    }
+
+    .zone-box.zone-dim {
+      opacity: 0.52;
+    }
+
+    .zone-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .zone-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .set-token {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-surface-soft);
+      color: var(--navy-900);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    .set-token:hover {
+      transform: translateY(-1px);
+      border-color: var(--royal-600);
+    }
+
+    .zone-active .set-token {
+      background: var(--royal-600);
+      color: #ffffff;
+      border-color: var(--royal-600);
+    }
+
+    .zone-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Set Operation Segmented Tabs */
+    .op-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .op-tab {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-soft);
+      color: var(--navy-900);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .op-tab:hover {
+      background: var(--bg-surface-tint);
+      border-color: var(--royal-400);
+    }
+
+    .op-tab.active {
+      background: var(--royal-600);
+      border-color: var(--royal-600);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.35);
+    }
+
+    .op-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      opacity: 0.88;
+    }
+
+    .op-explain-box {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .op-explain-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+
+    .op-explain-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .dedup-note {
+      display: none;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--sky-600);
+      font-weight: 600;
+    }
+
+    .dedup-note.visible {
+      display: block;
+    }
+
+    .result-banner {
+      background: var(--navy-950);
+      color: var(--text-on-dark);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--navy-800);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-banner-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--cyan-300);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .result-banner-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+      .topics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 12px 16px;
+        gap: 12px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .container {
+        padding: 24px 16px 48px;
+      }
+      .inputs-row-3 {
+        grid-template-columns: 1fr;
+      }
+      .loop-telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .venn-zones-columns {
+        grid-template-columns: 1fr;
+      }
+      .op-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar (3 zones: Brand wordmark | Nav links | 1 Primary action) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brandHomeBtn">Py<span>Concept</span> Lab</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-nav="home">Topics</button>
+        <button type="button" class="nav-link" data-nav="topic09">Topic 09: For-Loops</button>
+        <button type="button" class="nav-link" data-nav="topic14">Topic 14: Sets &amp; Venn</button>
+      </nav>
+      <button type="button" class="topbar-cta" id="topbarActionBtn">Start Topic 09</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <div class="home-hero">
+        <div class="home-kicker">Python Concept-to-Experience · Interactive Visualizers</div>
+        <h1 class="home-title" id="home-title">
+          Master core Python mechanics through <span class="accent">live visual motion</span>
+        </h1>
+        <p class="home-subtitle">
+          Choose a topic below to step through code line by line, experiment with parameters in real time, and see how Python behaves under the hood.
+        </p>
+      </div>
+
+      <div class="topics-grid">
+        <!-- Card 1: Topic 09 -->
+        <article class="topic-card" id="card-topic09" role="button" tabindex="0" aria-label="Open Topic 09: Loops in Python (For-Loop Visualizer)">
+          <div>
+            <div class="card-meta">
+              <span>Topic 09</span>
+              <span aria-hidden="true">·</span>
+              <span>Iteration &amp; range()</span>
+            </div>
+            <h2 class="card-title">Topic 09: Loops in Python (For-Loop Visualizer)</h2>
+            <p class="card-desc">
+              Explore how <code>range(start, stop, step)</code> generates a sequence of numbers, watch the pointer jump step-by-step, and trace the loop variable <code>i</code> in sync with Python code.
+            </p>
+            <div class="card-preview" aria-hidden="true">
+              <div class="preview-loop-nodes">
+                <div class="preview-node visited">0</div>
+                <span class="preview-arrow">&rarr;</span>
+                <div class="preview-node visited">2</div>
+                <span class="preview-arrow">&rarr;</span>
+                <div class="preview-node active">4</div>
+                <span class="preview-arrow">&rarr;</span>
+                <div class="preview-node">6</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span>Launch For-Loop Visualizer</span>
+            <span class="card-footer-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+        </article>
+
+        <!-- Card 2: Topic 14 -->
+        <article class="topic-card" id="card-topic14" role="button" tabindex="0" aria-label="Open Topic 14: Sets (Set Operations Venn Visualizer)">
+          <div>
+            <div class="card-meta">
+              <span>Topic 14</span>
+              <span aria-hidden="true">·</span>
+              <span>Unique Collections &amp; Logic</span>
+            </div>
+            <h2 class="card-title">Topic 14: Sets (Set Operations Venn Visualizer)</h2>
+            <p class="card-desc">
+              Experiment with Union, Intersection, Difference, and Symmetric Difference on a live Venn diagram while seeing how Python automatically keeps every element unique.
+            </p>
+            <div class="card-preview" aria-hidden="true">
+              <svg width="210" height="106" viewBox="0 0 210 106" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="80" cy="53" r="42" fill="#2563EB" fill-opacity="0.22" stroke="#1D4ED8" stroke-width="2.5"/>
+                <circle cx="130" cy="53" r="42" fill="#0EA5E9" fill-opacity="0.22" stroke="#0284C7" stroke-width="2.5"/>
+                <text x="56" y="57" fill="#0B1B3B" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">A</text>
+                <text x="99" y="57" fill="#0B1B3B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">A&amp;B</text>
+                <text x="148" y="57" fill="#0B1B3B" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">B</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span>Launch Set Venn Visualizer</span>
+            <span class="card-footer-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TOPIC 09 VIEW: FOR-LOOP VISUALIZER -->
+    <section id="view-topic09" class="view" aria-labelledby="t09-heading">
+      <div class="topic-header">
+        <div class="topic-title-block">
+          <div class="topic-kicker">Topic 09 · Iteration &amp; Sequences</div>
+          <h1 class="topic-heading" id="t09-heading">Loops in Python (For-Loop Visualizer)</h1>
+          <p class="topic-intro">
+            A <code>for</code> loop repeats a block of code once for each item in a sequence. Using <code>range(start, stop, step)</code>, Python starts at <code>start</code>, adds <code>step</code> each turn, and stops right <strong>before</strong> reaching <code>stop</code>.
+          </p>
+        </div>
+        <button type="button" class="back-btn" data-back="home">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Topics</span>
+        </button>
+      </div>
+
+      <div class="sandbox-grid">
+        <!-- Left Stage: Numbered Circles & Pointer + Console -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Sequence &amp; Pointer Stage</h2>
+            <span class="panel-subtitle" id="loopRangeSummary">range(0, 6, 1)</span>
+          </div>
+
+          <div class="validation-banner" id="loopValidation" role="alert"></div>
+
+          <div class="loop-stage-box" id="loopStageBox">
+            <div class="pointer-track-wrap" id="pointerTrackWrap">
+              <div class="pointer-lane">
+                <div class="loop-pointer" id="loopPointer">
+                  <div class="pointer-badge" id="pointerBadge">i = 0</div>
+                  <div class="pointer-caret"></div>
+                </div>
+              </div>
+              <div class="circles-row" id="circlesRow"></div>
+            </div>
+          </div>
+
+          <div class="loop-telemetry-grid">
+            <div class="stat-tile">
+              <div class="stat-label">Current Variable (i)</div>
+              <div class="stat-value" id="statCurrentI">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Iteration Step</div>
+              <div class="stat-value" id="statStepProgress">0 / 0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Loop State</div>
+              <div class="stat-value" id="statLoopState">Ready</div>
+            </div>
+          </div>
+
+          <div class="console-box">
+            <div class="console-header">
+              <span>Python Console Output</span>
+              <span id="consoleCount">0 lines</span>
+            </div>
+            <div class="console-output" id="loopConsole">
+              <div class="console-placeholder">Press Next or Play to execute print(i) statements...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Deck: Inputs, Playback, Speed & Python Code -->
+        <div class="panel controls-section">
+          <div class="panel-header" style="margin-bottom: 0;">
+            <h2 class="panel-title">Controls &amp; Live Code</h2>
+            <span class="panel-subtitle">Edit parameters</span>
+          </div>
+
+          <div class="inputs-row-3">
+            <div class="field-group">
+              <label class="field-label" for="inputStart">start</label>
+              <input type="number" class="field-input" id="inputStart" value="0" min="-50" max="50" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputStop">stop (excl.)</label>
+              <input type="number" class="field-input" id="inputStop" value="6" min="-50" max="50" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputStep">step</label>
+              <input type="number" class="field-input" id="inputStep" value="1" min="-20" max="20" />
+            </div>
+          </div>
+
+          <div class="presets-row">
+            <span class="presets-label">Presets:</span>
+            <button type="button" class="preset-btn" data-range="0,6,1">range(0, 6, 1)</button>
+            <button type="button" class="preset-btn" data-range="2,12,2">Even (2, 12, 2)</button>
+            <button type="button" class="preset-btn" data-range="10,0,-2">Countdown (10, 0, -2)</button>
+          </div>
+
+          <div class="playback-row">
+            <button type="button" class="btn btn-secondary" id="btnLoopNext">Next</button>
+            <button type="button" class="btn btn-primary" id="btnLoopPlay">Play</button>
+            <button type="button" class="btn btn-secondary" id="btnLoopReset">Reset</button>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-header">
+              <label for="loopSpeedSlider">Animation Speed</label>
+              <span class="slider-value" id="loopSpeedLabel">1.0x (700 ms/step)</span>
+            </div>
+            <input type="range" id="loopSpeedSlider" min="250" max="1500" step="50" value="1050" />
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span class="code-filename">for_loop_demo.py</span>
+              <button type="button" class="copy-btn" id="copyLoopCodeBtn">Copy Code</button>
+            </div>
+            <div class="code-body" id="loopCodeBody">
+              <div class="code-line" data-line="1"><span class="line-num">1</span><span><span class="tok-cmt"># Iterate over generated range sequence</span></span></div>
+              <div class="code-line" data-line="2"><span class="line-num">2</span><span id="codeRangeLine"><span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">0</span>, <span class="tok-num">6</span>, <span class="tok-num">1</span>):</span></div>
+              <div class="code-line" data-line="3"><span class="line-num">3</span><span>    <span class="tok-fn">print</span>(<span class="tok-str">"i ="</span>, i)</span></div>
+              <div class="code-line" data-line="4"><span class="line-num">4</span><span><span class="tok-fn">print</span>(<span class="tok-str">"Loop complete!"</span>)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC 14 VIEW: SETS VENN VISUALIZER -->
+    <section id="view-topic14" class="view" aria-labelledby="t14-heading">
+      <div class="topic-header">
+        <div class="topic-title-block">
+          <div class="topic-kicker">Topic 14 · Unordered Unique Collections</div>
+          <h1 class="topic-heading" id="t14-heading">Sets (Set Operations Venn Visualizer)</h1>
+          <p class="topic-intro">
+            A Python <code>set</code> stores <strong>unique</strong> items with no duplicates. Compare two sets visually using Union (<code>|</code>), Intersection (<code>&amp;</code>), Difference (<code>-</code>), and Symmetric Difference (<code>^</code>).
+          </p>
+        </div>
+        <button type="button" class="back-btn" data-back="home">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Topics</span>
+        </button>
+      </div>
+
+      <div class="sandbox-grid">
+        <!-- Left Stage: Interactive SVG Venn Diagram & Zone Breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Interactive Venn Diagram</h2>
+            <span class="panel-subtitle" id="vennActiveOpBadge">Operation: Union (A | B)</span>
+          </div>
+
+          <div class="venn-stage">
+            <div class="venn-svg-wrap">
+              <svg class="venn-svg" viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Venn diagram of Set A and Set B">
+                <defs>
+                  <!-- Circle A: cx=205, cy=150, r=112 -->
+                  <!-- Circle B: cx=355, cy=150, r=112 -->
+                  <clipPath id="clipA">
+                    <circle cx="205" cy="150" r="112" />
+                  </clipPath>
+                  <clipPath id="clipB">
+                    <circle cx="355" cy="150" r="112" />
+                  </clipPath>
+                  <mask id="maskOnlyA">
+                    <rect x="0" y="0" width="560" height="300" fill="white" />
+                    <circle cx="355" cy="150" r="112" fill="black" />
+                  </mask>
+                  <mask id="maskOnlyB">
+                    <rect x="0" y="0" width="560" height="300" fill="white" />
+                    <circle cx="205" cy="150" r="112" fill="black" />
+                  </mask>
+                </defs>
+
+                <!-- Base Neutral Backing -->
+                <circle cx="205" cy="150" r="112" fill="#FFFFFF" />
+                <circle cx="355" cy="150" r="112" fill="#FFFFFF" />
+
+                <!-- Region: Only A -->
+                <circle id="svgRegionOnlyA" class="venn-region" cx="205" cy="150" r="112" mask="url(#maskOnlyA)" fill="#2563EB" fill-opacity="0.28" />
+
+                <!-- Region: Only B -->
+                <circle id="svgRegionOnlyB" class="venn-region" cx="355" cy="150" r="112" mask="url(#maskOnlyB)" fill="#0EA5E9" fill-opacity="0.28" />
+
+                <!-- Region: Intersection (A & B) -->
+                <circle id="svgRegionBoth" class="venn-region" cx="355" cy="150" r="112" clip-path="url(#clipA)" fill="#1D4ED8" fill-opacity="0.38" />
+
+                <!-- Crisp Circle Outlines -->
+                <circle class="venn-outline" cx="205" cy="150" r="112" stroke="#1D4ED8" stroke-opacity="0.9" />
+                <circle class="venn-outline" cx="355" cy="150" r="112" stroke="#0284C7" stroke-opacity="0.9" />
+
+                <!-- Set Headers -->
+                <text x="128" y="28" text-anchor="middle" fill="#1D4ED8" font-family="Outfit, sans-serif" font-size="16" font-weight="700">Set A</text>
+                <text x="432" y="28" text-anchor="middle" fill="#0284C7" font-family="Outfit, sans-serif" font-size="16" font-weight="700">Set B</text>
+
+                <!-- Dynamic SVG Element Labels inside Regions -->
+                <g id="svgLabelsOnlyA" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" text-anchor="middle"></g>
+                <g id="svgLabelsBoth" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" text-anchor="middle"></g>
+                <g id="svgLabelsOnlyB" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" text-anchor="middle"></g>
+              </svg>
+            </div>
+
+            <!-- 3-Column Zone Breakdown (click any token to remove from its set) -->
+            <div class="venn-zones-columns">
+              <div class="zone-box" id="zoneBoxOnlyA">
+                <div class="zone-label">
+                  <span>Only in A</span>
+                  <span class="tabular-nums" id="countOnlyA">0</span>
+                </div>
+                <div class="zone-items" id="itemsOnlyA"></div>
+              </div>
+              <div class="zone-box" id="zoneBoxBoth">
+                <div class="zone-label">
+                  <span>In Both (A &amp; B)</span>
+                  <span class="tabular-nums" id="countBoth">0</span>
+                </div>
+                <div class="zone-items" id="itemsBoth"></div>
+              </div>
+              <div class="zone-box" id="zoneBoxOnlyB">
+                <div class="zone-label">
+                  <span>Only in B</span>
+                  <span class="tabular-nums" id="countOnlyB">0</span>
+                </div>
+                <div class="zone-items" id="itemsOnlyB"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-banner">
+            <div class="result-banner-label">
+              <span>Resulting Python Set</span>
+              <span class="tabular-nums" id="setResultCount">0 items</span>
+            </div>
+            <div class="result-banner-value" id="setResultOutput">{1, 2, 3, 4, 5, 6}</div>
+          </div>
+        </div>
+
+        <!-- Right Deck: Operation Tabs, Editable Set Inputs, Explanation & Python Code -->
+        <div class="panel controls-section">
+          <div class="panel-header" style="margin-bottom: 0;">
+            <h2 class="panel-title">Set Operations &amp; Values</h2>
+            <span class="panel-subtitle">Click operation</span>
+          </div>
+
+          <div class="op-tabs" role="tablist" aria-label="Set Operations">
+            <button type="button" class="op-tab active" data-op="union" role="tab" aria-selected="true">
+              <span>Union</span>
+              <span class="op-symbol">A | B</span>
+            </button>
+            <button type="button" class="op-tab" data-op="intersection" role="tab" aria-selected="false">
+              <span>Intersection</span>
+              <span class="op-symbol">A &amp; B</span>
+            </button>
+            <button type="button" class="op-tab" data-op="diffAB" role="tab" aria-selected="false">
+              <span>Difference</span>
+              <span class="op-symbol">A - B</span>
+            </button>
+            <button type="button" class="op-tab" data-op="diffBA" role="tab" aria-selected="false">
+              <span>Difference</span>
+              <span class="op-symbol">B - A</span>
+            </button>
+            <button type="button" class="op-tab" data-op="symdiff" role="tab" aria-selected="false" style="grid-column: 1 / -1;">
+              <span>Symmetric Difference (items in A or B, not both)</span>
+              <span class="op-symbol">A ^ B</span>
+            </button>
+          </div>
+
+          <div class="op-explain-box">
+            <div class="op-explain-title" id="opExplainTitle">Union: A | B or A.union(B)</div>
+            <p class="op-explain-text" id="opExplainText">
+              Combines all unique elements that appear in Set A, Set B, or both.
+            </p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputSetA">
+              <span>Set A elements (comma-separated)</span>
+              <span class="tabular-nums" id="labelLenA">4 unique</span>
+            </label>
+            <input type="text" class="field-input" id="inputSetA" value="1, 2, 3, 4" placeholder="e.g. 1, 2, 3, 4" />
+            <div class="dedup-note" id="dedupNoteA"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputSetB">
+              <span>Set B elements (comma-separated)</span>
+              <span class="tabular-nums" id="labelLenB">4 unique</span>
+            </label>
+            <input type="text" class="field-input" id="inputSetB" value="3, 4, 5, 6" placeholder="e.g. 3, 4, 5, 6" />
+            <div class="dedup-note" id="dedupNoteB"></div>
+          </div>
+
+          <div class="presets-row">
+            <span class="presets-label">Presets:</span>
+            <button type="button" class="preset-btn" data-sets="1, 2, 3, 4|3, 4, 5, 6">Numbers</button>
+            <button type="button" class="preset-btn" data-sets="python, rust, go, sql|go, sql, java, ts">Languages</button>
+            <button type="button" class="preset-btn" data-sets="1, 2, 2, 3|3, 3, 4, 5">Test Duplicates</button>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span class="code-filename">set_operations_demo.py</span>
+              <button type="button" class="copy-btn" id="copySetCodeBtn">Copy Code</button>
+            </div>
+            <div class="code-body" id="setCodeBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>PyConcept Lab · Interactive Python Learning Visualizers</span>
+    <span>Topic 09: For-Loops &amp; range() · Topic 14: Set Operations</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Navigation & View Switching
+      // ==========================================
+      const views = {
+        home: document.getElementById('view-home'),
+        topic09: document.getElementById('view-topic09'),
+        topic14: document.getElementById('view-topic14')
+      };
+
+      const navButtons = document.querySelectorAll('[data-nav]');
+      const topbarActionBtn = document.getElementById('topbarActionBtn');
+      let currentView = 'home';
+
+      function navigateTo(viewName) {
+        if (!views[viewName]) return;
+
+        // Pause loop playback if leaving Topic 09
+        if (currentView === 'topic09' && viewName !== 'topic09') {
+          pauseLoop();
+        }
+
+        currentView = viewName;
+
+        Object.keys(views).forEach((key) => {
+          views[key].classList.toggle('active', key === viewName);
+        });
+
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.nav === viewName);
+        });
+
+        if (viewName === 'home') {
+          topbarActionBtn.textContent = 'Start Topic 09';
+          topbarActionBtn.onclick = () => navigateTo('topic09');
+        } else if (viewName === 'topic09') {
+          topbarActionBtn.textContent = 'Try Topic 14';
+          topbarActionBtn.onclick = () => navigateTo('topic14');
+          // Recalculate pointer position once visible
+          requestAnimationFrame(() => updatePointerPosition(false));
+        } else if (viewName === 'topic14') {
+          topbarActionBtn.textContent = 'Try Topic 09';
+          topbarActionBtn.onclick = () => navigateTo('topic09');
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => navigateTo('home'));
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+      });
+      document.querySelectorAll('[data-back="home"]').forEach((btn) => {
+        btn.addEventListener('click', () => navigateTo('home'));
+      });
+      topbarActionBtn.onclick = () => navigateTo('topic09');
+
+      // Clickable home cards (mouse + keyboard)
+      function bindCardNavigation(id, target) {
+        const card = document.getElementById(id);
+        card.addEventListener('click', () => navigateTo(target));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigateTo(target);
+          }
+        });
+      }
+      bindCardNavigation('card-topic09', 'topic09');
+      bindCardNavigation('card-topic14', 'topic14');
+
+      // ==========================================
+      // 2. Topic 09: For-Loop Visualizer
+      // ==========================================
+      const inputStart = document.getElementById('inputStart');
+      const inputStop = document.getElementById('inputStop');
+      const inputStep = document.getElementById('inputStep');
+      const circlesRow = document.getElementById('circlesRow');
+      const loopPointer = document.getElementById('loopPointer');
+      const pointerBadge = document.getElementById('pointerBadge');
+      const loopValidation = document.getElementById('loopValidation');
+      const loopRangeSummary = document.getElementById('loopRangeSummary');
+
+      const statCurrentI = document.getElementById('statCurrentI');
+      const statStepProgress = document.getElementById('statStepProgress');
+      const statLoopState = document.getElementById('statLoopState');
+      const loopConsole = document.getElementById('loopConsole');
+      const consoleCount = document.getElementById('consoleCount');
+
+      const btnLoopNext = document.getElementById('btnLoopNext');
+      const btnLoopPlay = document.getElementById('btnLoopPlay');
+      const btnLoopReset = document.getElementById('btnLoopReset');
+      const loopSpeedSlider = document.getElementById('loopSpeedSlider');
+      const loopSpeedLabel = document.getElementById('loopSpeedLabel');
+      const codeRangeLine = document.getElementById('codeRangeLine');
+      const copyLoopCodeBtn = document.getElementById('copyLoopCodeBtn');
+
+      const MAX_VISUAL_ITEMS = 24;
+
+      const loopState = {
+        start: 0,
+        stop: 6,
+        step: 1,
+        sequence: [],
+        currentIndex: -1, // -1 = before start, 0..N-1 = active item, N = finished
+        isPlaying: false,
+        timerId: null,
+        speedMs: 700,
+        printedItems: []
+      };
+
+      function buildRangeSequence(start, stop, step) {
+        if (!Number.isFinite(start) || !Number.isFinite(stop) || !Number.isFinite(step)) {
+          return { error: 'Please enter valid whole numbers for start, stop, and step.', items: [] };
+        }
+        if (step === 0) {
+          return { error: 'ValueError: range() arg 3 (step) must not be zero.', items: [] };
+        }
+
+        const items = [];
+        if (step > 0) {
+          for (let v = start; v < stop; v += step) {
+            items.push(v);
+            if (items.length > MAX_VISUAL_ITEMS) {
+              return { error: `Range produces more than ${MAX_VISUAL_ITEMS} circles. Try a smaller range or larger step for clear visualization.`, items: items.slice(0, MAX_VISUAL_ITEMS) };
+            }
+          }
+        } else {
+          for (let v = start; v > stop; v += step) {
+            items.push(v);
+            if (items.length > MAX_VISUAL_ITEMS) {
+              return { error: `Range produces more than ${MAX_VISUAL_ITEMS} circles. Try a smaller range or larger negative step.`, items: items.slice(0, MAX_VISUAL_ITEMS) };
+            }
+          }
+        }
+        return { error: null, items };
+      }
+
+      function highlightCodeLine(lineNum) {
+        document.querySelectorAll('#loopCodeBody .code-line').forEach((el) => {
+          el.classList.toggle('active-line', Number(el.dataset.line) === lineNum);
+        });
+      }
+
+      function renderLoopCodeSnippet() {
+        const { start, stop, step } = loopState;
+        codeRangeLine.innerHTML =
+          `<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">${start}</span>, <span class="tok-num">${stop}</span>, <span class="tok-num">${step}</span>):`;
+        loopRangeSummary.textContent = `range(${start}, ${stop}, ${step})`;
+      }
+
+      function renderCircles() {
+        circlesRow.innerHTML = '';
+        const { sequence, stop } = loopState;
+
+        if (sequence.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-range-msg';
+          emptyDiv.textContent = `range(${loopState.start}, ${loopState.stop}, ${loopState.step}) generates 0 items — the loop body runs 0 times.`;
+          circlesRow.appendChild(emptyDiv);
+          return;
+        }
+
+        sequence.forEach((val, idx) => {
+          const slot = document.createElement('div');
+          slot.className = 'circle-slot';
+          slot.dataset.index = String(idx);
+
+          const circle = document.createElement('div');
+          circle.className = 'num-circle';
+          circle.textContent = String(val);
+
+          const cap = document.createElement('div');
+          cap.className = 'circle-caption';
+          cap.textContent = `#${idx + 1}`;
+
+          slot.appendChild(circle);
+          slot.appendChild(cap);
+          circlesRow.appendChild(slot);
+        });
+
+        // Add excluded stop boundary node so beginners see where range stops
+        const stopSlot = document.createElement('div');
+        stopSlot.className = 'circle-slot';
+        const stopCircle = document.createElement('div');
+        stopCircle.className = 'num-circle stop-marker';
+        stopCircle.textContent = String(stop);
+        const stopCap = document.createElement('div');
+        stopCap.className = 'circle-caption';
+        stopCap.textContent = 'stop';
+        stopSlot.appendChild(stopCircle);
+        stopSlot.appendChild(stopCap);
+        circlesRow.appendChild(stopSlot);
+      }
+
+      function updatePointerPosition(triggerJump) {
+        const idx = loopState.currentIndex;
+        if (idx < 0 || idx >= loopState.sequence.length) {
+          loopPointer.classList.remove('visible', 'jumping');
+          return;
+        }
+
+        const slot = circlesRow.querySelector(`.circle-slot[data-index="${idx}"]`);
+        if (!slot) return;
+
+        const targetX = slot.offsetLeft;
+        pointerBadge.textContent = `i = ${loopState.sequence[idx]}`;
+        loopPointer.style.transform = `translateX(${targetX}px)`;
+        loopPointer.classList.add('visible');
+
+        if (triggerJump) {
+          loopPointer.classList.remove('jumping');
+          void loopPointer.offsetWidth; // restart jump animation cleanly
+          loopPointer.classList.add('jumping');
+        }
+      }
+
+      function renderConsole() {
+        const printed = loopState.printedItems;
+        if (printed.length === 0) {
+          loopConsole.innerHTML = '<div class="console-placeholder">Press Next or Play to execute print(i) statements...</div>';
+          consoleCount.textContent = '0 lines';
+          return;
+        }
+
+        loopConsole.innerHTML = '';
+        printed.forEach((line) => {
+          const row = document.createElement('div');
+          row.className = 'console-line';
+          row.innerHTML = `<span class="console-prompt">&gt;&gt;&gt;</span><span>${line}</span>`;
+          loopConsole.appendChild(row);
+        });
+        consoleCount.textContent = `${printed.length} ${printed.length === 1 ? 'line' : 'lines'}`;
+        loopConsole.scrollTop = loopConsole.scrollHeight;
+      }
+
+      function syncLoopVisuals(triggerJump = false) {
+        const { sequence, currentIndex } = loopState;
+        const total = sequence.length;
+
+        // Update circle states
+        const slots = circlesRow.querySelectorAll('.circle-slot[data-index]');
+        slots.forEach((slot) => {
+          const idx = Number(slot.dataset.index);
+          const circle = slot.querySelector('.num-circle');
+          const cap = slot.querySelector('.circle-caption');
+          circle.classList.remove('active', 'visited');
+          cap.classList.remove('active');
+
+          if (currentIndex >= total && total > 0) {
+            circle.classList.add('visited');
+          } else if (idx < currentIndex) {
+            circle.classList.add('visited');
+          } else if (idx === currentIndex) {
+            circle.classList.add('active');
+            cap.classList.add('active');
+          }
+        });
+
+        updatePointerPosition(triggerJump);
+
+        // Telemetry & highlighted code line
+        if (total === 0) {
+          statCurrentI.textContent = '—';
+          statStepProgress.textContent = '0 / 0';
+          statLoopState.textContent = currentIndex >= 0 ? 'Finished' : 'Empty';
+          highlightCodeLine(currentIndex >= 0 ? 4 : 2);
+        } else if (currentIndex === -1) {
+          statCurrentI.textContent = '—';
+          statStepProgress.textContent = `0 / ${total}`;
+          statLoopState.textContent = 'Ready';
+          highlightCodeLine(2);
+        } else if (currentIndex < total) {
+          statCurrentI.textContent = String(sequence[currentIndex]);
+          statStepProgress.textContent = `${currentIndex + 1} / ${total}`;
+          statLoopState.textContent = loopState.isPlaying ? 'Running' : 'Paused';
+          highlightCodeLine(3);
+        } else {
+          statCurrentI.textContent = `${sequence[total - 1]} (done)`;
+          statStepProgress.textContent = `${total} / ${total}`;
+          statLoopState.textContent = 'Finished';
+          highlightCodeLine(4);
+        }
+
+        renderConsole();
+
+        const isFinished = currentIndex >= total && total >= 0 && (total === 0 ? currentIndex >= 0 : true);
+        btnLoopNext.disabled = loopState.sequence.length === 0 && currentIndex >= 0 ? true : (total > 0 && currentIndex >= total);
+      }
+
+      function applyLoopInputs() {
+        pauseLoop();
+        const start = parseInt(inputStart.value, 10);
+        const stop = parseInt(inputStop.value, 10);
+        const step = parseInt(inputStep.value, 10);
+
+        loopState.start = Number.isNaN(start) ? 0 : start;
+        loopState.stop = Number.isNaN(stop) ? 0 : stop;
+        loopState.step = Number.isNaN(step) ? 1 : step;
+
+        const res = buildRangeSequence(loopState.start, loopState.stop, loopState.step);
+        if (res.error) {
+          loopValidation.textContent = res.error;
+          loopValidation.classList.add('visible');
+        } else {
+          loopValidation.classList.remove('visible');
+        }
+
+        loopState.sequence = res.items;
+        loopState.currentIndex = -1;
+        loopState.printedItems = [];
+
+        renderLoopCodeSnippet();
+        renderCircles();
+        syncLoopVisuals(false);
+      }
+
+      function stepLoopForward() {
+        const total = loopState.sequence.length;
+        if (loopState.currentIndex < total - 1) {
+          loopState.currentIndex += 1;
+          const val = loopState.sequence[loopState.currentIndex];
+          loopState.printedItems.push(`i = ${val}`);
+          syncLoopVisuals(true);
+          return true;
+        } else if (loopState.currentIndex === total - 1 || (total === 0 && loopState.currentIndex === -1)) {
+          loopState.currentIndex = total;
+          loopState.printedItems.push('Loop complete!');
+          pauseLoop();
+          syncLoopVisuals(false);
+          return false;
+        }
+        return false;
+      }
+
+      function playLoop() {
+        if (loopState.isPlaying) {
+          pauseLoop();
+          return;
+        }
+        // If already finished, restart from beginning
+        if (loopState.currentIndex >= loopState.sequence.length) {
+          resetLoop();
+        }
+        loopState.isPlaying = true;
+        btnLoopPlay.textContent = 'Pause';
+        stepLoopForward();
+
+        loopState.timerId = setInterval(() => {
+          if (!loopState.isPlaying) return;
+          const canContinue = stepLoopForward();
+          if (!canContinue) {
+            pauseLoop();
+          }
+        }, loopState.speedMs);
+      }
+
+      function pauseLoop() {
+        loopState.isPlaying = false;
+        btnLoopPlay.textContent = 'Play';
+        if (loopState.timerId) {
+          clearInterval(loopState.timerId);
+          loopState.timerId = null;
+        }
+        if (loopState.currentIndex >= 0 && loopState.currentIndex < loopState.sequence.length) {
+          statLoopState.textContent = 'Paused';
+        }
+      }
+
+      function resetLoop() {
+        pauseLoop();
+        loopState.currentIndex = -1;
+        loopState.printedItems = [];
+        syncLoopVisuals(false);
+      }
+
+      inputStart.addEventListener('input', applyLoopInputs);
+      inputStop.addEventListener('input', applyLoopInputs);
+      inputStep.addEventListener('input', applyLoopInputs);
+
+      btnLoopNext.addEventListener('click', () => {
+        pauseLoop();
+        stepLoopForward();
+      });
+      btnLoopPlay.addEventListener('click', playLoop);
+      btnLoopReset.addEventListener('click', resetLoop);
+
+      loopSpeedSlider.addEventListener('input', () => {
+        const ms = Number(loopSpeedSlider.value);
+        // Invert slider visual feel: smaller ms = faster, or display exact rate
+        loopState.speedMs = 1750 - ms;
+        const speedFactor = (700 / loopState.speedMs).toFixed(1);
+        loopSpeedLabel.textContent = `${speedFactor}x (${loopState.speedMs} ms/step)`;
+
+        if (loopState.isPlaying) {
+          pauseLoop();
+          playLoop();
+        }
+      });
+      // Initialize speed label accurately
+      (function initSpeedLabel() {
+        const ms = Number(loopSpeedSlider.value);
+        loopState.speedMs = 1750 - ms;
+        const speedFactor = (700 / loopState.speedMs).toFixed(1);
+        loopSpeedLabel.textContent = `${speedFactor}x (${loopState.speedMs} ms/step)`;
+      })();
+
+      document.querySelectorAll('[data-range]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [s, e, st] = btn.dataset.range.split(',').map(Number);
+          inputStart.value = s;
+          inputStop.value = e;
+          inputStep.value = st;
+          applyLoopInputs();
+        });
+      });
+
+      copyLoopCodeBtn.addEventListener('click', () => {
+        const code = `# Iterate over generated range sequence\nfor i in range(${loopState.start}, ${loopState.stop}, ${loopState.step}):\n    print("i =", i)\nprint("Loop complete!")`;
+        navigator.clipboard?.writeText(code).then(() => {
+          copyLoopCodeBtn.textContent = 'Copied!';
+          setTimeout(() => { copyLoopCodeBtn.textContent = 'Copy Code'; }, 1400);
+        }).catch(() => {});
+      });
+
+      // Keep pointer aligned on window resize
+      window.addEventListener('resize', () => {
+        if (currentView === 'topic09') {
+          updatePointerPosition(false);
+        }
+      });
+
+      // Initialize Topic 09
+      applyLoopInputs();
+
+      // ==========================================
+      // 3. Topic 14: Sets & Venn Visualizer
+      // ==========================================
+      const inputSetA = document.getElementById('inputSetA');
+      const inputSetB = document.getElementById('inputSetB');
+      const dedupNoteA = document.getElementById('dedupNoteA');
+      const dedupNoteB = document.getElementById('dedupNoteB');
+      const labelLenA = document.getElementById('labelLenA');
+      const labelLenB = document.getElementById('labelLenB');
+
+      const svgRegionOnlyA = document.getElementById('svgRegionOnlyA');
+      const svgRegionOnlyB = document.getElementById('svgRegionOnlyB');
+      const svgRegionBoth = document.getElementById('svgRegionBoth');
+      const svgLabelsOnlyA = document.getElementById('svgLabelsOnlyA');
+      const svgLabelsBoth = document.getElementById('svgLabelsBoth');
+      const svgLabelsOnlyB = document.getElementById('svgLabelsOnlyB');
+
+      const zoneBoxOnlyA = document.getElementById('zoneBoxOnlyA');
+      const zoneBoxBoth = document.getElementById('zoneBoxBoth');
+      const zoneBoxOnlyB = document.getElementById('zoneBoxOnlyB');
+      const itemsOnlyA = document.getElementById('itemsOnlyA');
+      const itemsBoth = document.getElementById('itemsBoth');
+      const itemsOnlyB = document.getElementById('itemsOnlyB');
+      const countOnlyA = document.getElementById('countOnlyA');
+      const countBoth = document.getElementById('countBoth');
+      const countOnlyB = document.getElementById('countOnlyB');
+
+      const vennActiveOpBadge = document.getElementById('vennActiveOpBadge');
+      const opExplainTitle = document.getElementById('opExplainTitle');
+      const opExplainText = document.getElementById('opExplainText');
+      const setResultOutput = document.getElementById('setResultOutput');
+      const setResultCount = document.getElementById('setResultCount');
+      const setCodeBody = document.getElementById('setCodeBody');
+      const copySetCodeBtn = document.getElementById('copySetCodeBtn');
+
+      const OP_META = {
+        union: {
+          label: 'Union (A | B)',
+          symbol: '|',
+          method: 'union',
+          title: 'Union: set_a | set_b or set_a.union(set_b)',
+          explain: 'Combines every unique element found in Set A, Set B, or both.',
+          zones: { onlyA: true, both: true, onlyB: true },
+          expr: 'set_a | set_b'
+        },
+        intersection: {
+          label: 'Intersection (A & B)',
+          symbol: '&',
+          method: 'intersection',
+          title: 'Intersection: set_a & set_b or set_a.intersection(set_b)',
+          explain: 'Keeps only the elements that exist in BOTH Set A and Set B.',
+          zones: { onlyA: false, both: true, onlyB: false },
+          expr: 'set_a & set_b'
+        },
+        diffAB: {
+          label: 'Difference (A - B)',
+          symbol: '-',
+          method: 'difference',
+          title: 'Difference: set_a - set_b or set_a.difference(set_b)',
+          explain: 'Keeps elements in Set A that are NOT in Set B.',
+          zones: { onlyA: true, both: false, onlyB: false },
+          expr: 'set_a - set_b'
+        },
+        diffBA: {
+          label: 'Difference (B - A)',
+          symbol: '-',
+          method: 'difference',
+          title: 'Difference: set_b - set_a or set_b.difference(set_a)',
+          explain: 'Keeps elements in Set B that are NOT in Set A.',
+          zones: { onlyA: false, both: false, onlyB: true },
+          expr: 'set_b - set_a'
+        },
+        symdiff: {
+          label: 'Symmetric Difference (A ^ B)',
+          symbol: '^',
+          method: 'symmetric_difference',
+          title: 'Symmetric Difference: set_a ^ set_b or set_a.symmetric_difference(set_b)',
+          explain: 'Keeps elements in Set A or Set B, excluding items shared by both.',
+          zones: { onlyA: true, both: false, onlyB: true },
+          expr: 'set_a ^ set_b'
+        }
+      };
+
+      const setState = {
+        op: 'union',
+        setA: [],
+        setB: []
+      };
+
+      function parseSetInput(raw) {
+        const tokens = raw
+          .split(',')
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0);
+
+        const unique = [];
+        const seen = new Set();
+        const duplicates = [];
+
+        tokens.forEach((tok) => {
+          if (seen.has(tok)) {
+            if (!duplicates.includes(tok)) duplicates.push(tok);
+          } else {
+            seen.add(tok);
+            unique.push(tok);
+          }
+        });
+
+        return { unique, duplicates };
+      }
+
+      function formatPythonElement(val) {
+        if (/^-?\d+(\.\d+)?$/.test(val)) return val;
+        const safe = val.replace(/'/g, "\\'");
+        return `'${safe}'`;
+      }
+
+      function formatPythonSetLiteral(items) {
+        if (items.length === 0) return 'set()';
+        return `{${items.map(formatPythonElement).join(', ')}}`;
+      }
+
+      function renderSvgZoneLabels(groupEl, items, centerX, centerY, isActive) {
+        groupEl.innerHTML = '';
+        const maxDisplay = 6;
+        const shown = items.slice(0, maxDisplay);
+        const overflow = items.length - maxDisplay;
+
+        const textColor = isActive ? '#0B1B3B' : '#5D729C';
+        const lineHeight = 22;
+        const totalLines = shown.length + (overflow > 0 ? 1 : 0);
+        const startY = centerY - ((totalLines - 1) * lineHeight) / 2 + 5;
+
+        shown.forEach((item, idx) => {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', String(centerX));
+          text.setAttribute('y', String(startY + idx * lineHeight));
+          text.setAttribute('fill', textColor);
+          text.textContent = item.length > 9 ? item.slice(0, 8) + '…' : item;
+          groupEl.appendChild(text);
+        });
+
+        if (overflow > 0) {
+          const more = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          more.setAttribute('x', String(centerX));
+          more.setAttribute('y', String(startY + shown.length * lineHeight));
+          more.setAttribute('fill', '#1D4ED8');
+          more.setAttribute('font-size', '11');
+          more.textContent = `+${overflow} more`;
+          groupEl.appendChild(more);
+        }
+      }
+
+      function renderZoneTokens(container, items, sourceSetKey) {
+        container.innerHTML = '';
+        if (items.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'zone-empty';
+          empty.textContent = 'Empty';
+          container.appendChild(empty);
+          return;
+        }
+        items.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'set-token';
+          btn.textContent = item;
+          btn.title = `Click to remove "${item}"`;
+          btn.addEventListener('click', () => removeElementFromSets(item, sourceSetKey));
+          container.appendChild(btn);
+        });
+      }
+
+      function removeElementFromSets(item, sourceKey) {
+        if (sourceKey === 'A' || sourceKey === 'both') {
+          const filteredA = setState.setA.filter((x) => x !== item);
+          inputSetA.value = filteredA.join(', ');
+        }
+        if (sourceKey === 'B' || sourceKey === 'both') {
+          const filteredB = setState.setB.filter((x) => x !== item);
+          inputSetB.value = filteredB.join(', ');
+        }
+        updateSetsVisualizer();
+      }
+
+      function renderSetCode(resultItems) {
+        const meta = OP_META[setState.op];
+        const pyA = formatPythonSetLiteral(setState.setA);
+        const pyB = formatPythonSetLiteral(setState.setB);
+        const pyRes = formatPythonSetLiteral(resultItems);
+
+        const methodCall = setState.op === 'diffBA'
+          ? `set_b.difference(set_a)`
+          : `set_a.${meta.method}(set_b)`;
+
+        const lines = [
+          `<span class="tok-cmt"># Duplicates are automatically removed by Python</span>`,
+          `set_a = ${pyA}`,
+          `set_b = ${pyB}`,
+          ``,
+          `<span class="tok-cmt"># ${meta.label} — equivalent to ${methodCall}</span>`,
+          `result = ${meta.expr.replace('set_a', '<span class="tok-fn">set_a</span>').replace('set_b', '<span class="tok-fn">set_b</span>')}`,
+          `<span class="tok-fn">print</span>(result)  <span class="tok-cmt"># ${pyRes}</span>`
+        ];
+
+        setCodeBody.innerHTML = lines.map((content, idx) => {
+          const isHighlight = idx === 5;
+          return `<div class="code-line ${isHighlight ? 'active-line' : ''}"><span class="line-num">${idx + 1}</span><span>${content}</span></div>`;
+        }).join('');
+      }
+
+      function updateSetsVisualizer() {
+        const parsedA = parseSetInput(inputSetA.value);
+        const parsedB = parseSetInput(inputSetB.value);
+
+        setState.setA = parsedA.unique;
+        setState.setB = parsedB.unique;
+
+        labelLenA.textContent = `${parsedA.unique.length} unique`;
+        labelLenB.textContent = `${parsedB.unique.length} unique`;
+
+        if (parsedA.duplicates.length > 0) {
+          dedupNoteA.textContent = `Duplicate removed automatically (${parsedA.duplicates.join(', ')}) — sets only store unique items.`;
+          dedupNoteA.classList.add('visible');
+        } else {
+          dedupNoteA.classList.remove('visible');
+        }
+
+        if (parsedB.duplicates.length > 0) {
+          dedupNoteB.textContent = `Duplicate removed automatically (${parsedB.duplicates.join(', ')}) — sets only store unique items.`;
+          dedupNoteB.classList.add('visible');
+        } else {
+          dedupNoteB.classList.remove('visible');
+        }
+
+        const setBCheck = new Set(setState.setB);
+        const setACheck = new Set(setState.setA);
+
+        const onlyA = setState.setA.filter((x) => !setBCheck.has(x));
+        const both = setState.setA.filter((x) => setBCheck.has(x));
+        const onlyB = setState.setB.filter((x) => !setACheck.has(x));
+
+        const meta = OP_META[setState.op];
+        const z = meta.zones;
+
+        // Compute result
+        const resultItems = [];
+        if (z.onlyA) resultItems.push(...onlyA);
+        if (z.both) resultItems.push(...both);
+        if (z.onlyB) resultItems.push(...onlyB);
+
+        // Update SVG region shading
+        svgRegionOnlyA.setAttribute('fill', z.onlyA ? '#2563EB' : '#CBD5E1');
+        svgRegionOnlyA.setAttribute('fill-opacity', z.onlyA ? '0.32' : '0.12');
+
+        svgRegionBoth.setAttribute('fill', z.both ? '#1D4ED8' : '#CBD5E1');
+        svgRegionBoth.setAttribute('fill-opacity', z.both ? '0.44' : '0.10');
+
+        svgRegionOnlyB.setAttribute('fill', z.onlyB ? '#0EA5E9' : '#CBD5E1');
+        svgRegionOnlyB.setAttribute('fill-opacity', z.onlyB ? '0.32' : '0.12');
+
+        // Render SVG Labels inside Venn circles
+        renderSvgZoneLabels(svgLabelsOnlyA, onlyA, 152, 150, z.onlyA);
+        renderSvgZoneLabels(svgLabelsBoth, both, 280, 150, z.both);
+        renderSvgZoneLabels(svgLabelsOnlyB, onlyB, 408, 150, z.onlyB);
+
+        // Update 3-column zone boxes
+        zoneBoxOnlyA.classList.toggle('zone-active', z.onlyA);
+        zoneBoxOnlyA.classList.toggle('zone-dim', !z.onlyA);
+        zoneBoxBoth.classList.toggle('zone-active', z.both);
+        zoneBoxBoth.classList.toggle('zone-dim', !z.both);
+        zoneBoxOnlyB.classList.toggle('zone-active', z.onlyB);
+        zoneBoxOnlyB.classList.toggle('zone-dim', !z.onlyB);
+
+        countOnlyA.textContent = String(onlyA.length);
+        countBoth.textContent = String(both.length);
+        countOnlyB.textContent = String(onlyB.length);
+
+        renderZoneTokens(itemsOnlyA, onlyA, 'A');
+        renderZoneTokens(itemsBoth, both, 'both');
+        renderZoneTokens(itemsOnlyB, onlyB, 'B');
+
+        // Update explanations & outputs
+        vennActiveOpBadge.textContent = `Operation: ${meta.label}`;
+        opExplainTitle.textContent = meta.title;
+        opExplainText.textContent = meta.explain;
+
+        setResultOutput.textContent = formatPythonSetLiteral(resultItems);
+        setResultCount.textContent = `${resultItems.length} ${resultItems.length === 1 ? 'item' : 'items'}`;
+
+        renderSetCode(resultItems);
+      }
+
+      document.querySelectorAll('.op-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setState.op = tab.dataset.op;
+          document.querySelectorAll('.op-tab').forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          updateSetsVisualizer();
+        });
+      });
+
+      // Clicking SVG regions switches to natural corresponding operation
+      svgRegionOnlyA.addEventListener('click', () => {
+        document.querySelector('.op-tab[data-op="diffAB"]').click();
+      });
+      svgRegionBoth.addEventListener('click', () => {
+        document.querySelector('.op-tab[data-op="intersection"]').click();
+      });
+      svgRegionOnlyB.addEventListener('click', () => {
+        document.querySelector('.op-tab[data-op="diffBA"]').click();
+      });
+
+      inputSetA.addEventListener('input', updateSetsVisualizer);
+      inputSetB.addEventListener('input', updateSetsVisualizer);
+
+      document.querySelectorAll('[data-sets]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [a, b] = btn.dataset.sets.split('|');
+          inputSetA.value = a;
+          inputSetB.value = b;
+          updateSetsVisualizer();
+        });
+      });
+
+      copySetCodeBtn.addEventListener('click', () => {
+        const meta = OP_META[setState.op];
+        const pyA = formatPythonSetLiteral(setState.setA);
+        const pyB = formatPythonSetLiteral(setState.setB);
+        const code = `set_a = ${pyA}\nset_b = ${pyB}\nresult = ${meta.expr}\nprint(result)`;
+        navigator.clipboard?.writeText(code).then(() => {
+          copySetCodeBtn.textContent = 'Copied!';
+          setTimeout(() => { copySetCodeBtn.textContent = 'Copy Code'; }, 1400);
+        }).catch(() => {});
+      });
+
+      // Initialize Topic 14
+      updateSetsVisualizer();
+    })();
+  </script>
+</body>
+</html>
